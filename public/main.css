@@ -139,6 +139,9 @@ details[open] summary .icon{transform:rotate(45deg)}
 .info li+li,.info p:not(:first-child){margin-top:8px}
 .info a{color:var(--ink)}
 .info p+.text-link,.info a img,.walk{margin-top:18px}
+.field-note a,.field-note [x-apple-data-detectors]{pointer-events:none!important;text-decoration:none!important;color:inherit!important;cursor:default!important}
+.info .field-map{margin-top:18px}
+.info .field-map-link{display:inline-block;margin-top:8px}
 .split{display:grid;grid-template-columns:.86fr 1.2fr;gap:8%}
 .rows summary{font-size:clamp(1.125rem,1.54vw,1.48rem);padding-block:22px;font-weight:670;letter-spacing:-.03em}
 .clinic{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(130deg,var(--navy) 54%,#101e3c);color:white}
