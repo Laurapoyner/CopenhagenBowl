@@ -1,20 +1,18 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Copenhagen Bowl
 
-# Run and deploy your AI Studio app
+The 2027 homepage is the root `index.html`. Its responsive HTML, styles, scripts, optimized film clips and historical tournament data use assets from `public/` (Vite copies these to `dist/`). The original photographs and maps remain at their existing URLs. All decorative film clips are silent and play only when visible by default; visitors can pause them.
 
-This contains everything you need to run your app locally.
+## Development and deployment
 
-View your app in AI Studio: https://ai.studio/apps/bde87f4b-6597-42fa-b3f0-36c448f33de4
+- `npm ci`
+- `npm run dev` (includes the SportApp API proxy)
+- `npm run build` (Vite static output and existing Node server bundle)
+- The existing Cloudflare Pages deployment serves the build output from `dist/` and uses the existing `functions/api/sportapp/` Pages Functions.
 
-## Run Locally
+## SportApp and 2026 archive
 
-**Prerequisites:**  Node.js
+The approved launch uses the clearly labelled 2026 snapshot in `public/archive.json` and links to the official SportApp tournament. The archived results are not live 2027 scores. The live React components, service and both backend implementations remain in `src/components/`, `src/services/`, `functions/api/sportapp/` and `server.ts`. The former homepage entry is saved under `src/legacy/` for future integration work. When the 2027 tournament is available in SportApp, wire the existing service and endpoints into the new design.
 
+## Media
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Original tournament photography by Mikkel Bo / 1stdownphoto.dk. Approved films and photo series by Laura Poyner. Only optimized website derivatives are included; do not commit source footage. Font and icon licenses are in `public/fonts/`.
