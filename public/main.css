@@ -440,12 +440,21 @@ h1{font-size:min(17vw,6.6rem)}
 .play-tile:first-child{aspect-ratio:640/1024}
 .play-tile:nth-child(2){margin-top:19%}
 .play-tile:nth-child(3){margin-top:63%}
-.story-video{position:absolute;z-index:0;pointer-events:none;object-fit:cover;left:0;top:0;width:0;height:0}
+.story-video{display:none;position:absolute;z-index:0;pointer-events:none;object-fit:cover;left:0;top:0;width:0;height:0}
+.story-video.is-playing{display:block}
+/* Keep the browser's built-in play overlay out of decorative videos. The
+   custom corner buttons remain the sole controls; normal walkthrough
+   videos retain their native controls. */
+.story-video::-webkit-media-controls-start-playback-button,
+.film video:not([controls])::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none!important}
+.story-video::-webkit-media-controls,
+.film video:not([controls])::-webkit-media-controls{display:none!important}
 .play-tile img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
 .play-tile.screening{background:transparent}
 .play-tile img{transition:opacity .42s ease,filter .35s ease}
 .play-tile:not(:hover,:focus-visible,.current) img{filter:brightness(.88)}
 .play-tile.screening img{opacity:0}
+.play-tile:not(.screening) img{transition-property:filter}
 .play-tile span{position:absolute;bottom:6%;right:7%;display:grid;place-items:center;width:clamp(35px,3.15vw,52px);aspect-ratio:1;border:1px solid #fff9;border-radius:50%;background:#08090d55;backdrop-filter:blur(8px);transition:opacity .25s,background .25s;opacity:0}
 .play-tile span svg{width:40%;height:40%}
 .play-tile:is(.current,:focus-visible) span{opacity:1}
