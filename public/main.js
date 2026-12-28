@@ -197,14 +197,15 @@ all('.walk video').forEach(v=>v.onplay=()=>all('.walk video').forEach(w=>{if(v!=
 
 // Use one persistent muted, inline player for all three clips. In particular,
 // WebKit can grant playback permission to an individual media element.
-const story=one('.cuts'), tiles=all('.play-tile',story), storyPlayer=one('.story-video',story), backdrop=all('.sideline img')
+const story=one('.cuts'), tiles=all('.play-tile',story), storyPlayer=one('.story-video',story), motionPreview=one('.story-animation',story), backdrop=all('.sideline img')
 let activeClip=0, storyInView=false, storyPaused=false, manualMotion=false
 let loadedClip=-1, loadingTimer, playPending=false, requestId=0, autoplayBlocked=false, storyShowing=false
+let previewMode=false, previewLoading=false, previewPlaying=false, previewTimer
 const unavailable=new Set(), triedBackup=new Set()
 
 function fitStoryPlayer(){
  const tile=tiles[activeClip]
- Object.assign(storyPlayer.style,{
+ for(const surface of [storyPlayer,motionPreview])Object.assign(surface.style,{
   left:tile.offsetLeft+'px',top:tile.offsetTop+'px',
   width:tile.offsetWidth+'px',height:tile.offsetHeight+'px'
  })
@@ -222,14 +223,23 @@ function reflectStory(){
  // entirely out of the rendering tree until playback starts.
  const show=storyShowing&&loadedClip===activeClip&&!storyPlayer.paused&&!storyPlayer.ended
  storyPlayer.classList.toggle('is-playing',show)
+ motionPreview.classList.toggle('is-playing',previewPlaying)
  tiles.forEach((tile,i)=>{
-  const playing=i===activeClip&&show
+  const playing=i===activeClip&&(show||previewPlaying)
   tile.classList.toggle('screening',playing)
   tile.classList.toggle('playing',playing)
   tile.setAttribute('aria-label',(playing?'Pause ':'Play ')+tile.dataset.label.toLowerCase())
  })
 }
+function stopMotionPreview(){
+ clearTimeout(previewTimer)
+ previewLoading=false;previewPlaying=false
+ motionPreview.onload=null;motionPreview.onerror=null
+ motionPreview.removeAttribute('src')
+ motionPreview.classList.remove('is-playing')
+}
 function stopStoryPlayback(){
+ stopMotionPreview()
  storyShowing=false
  clearTimeout(loadingTimer)
  requestId++
@@ -238,11 +248,43 @@ function stopStoryPlayback(){
  if(!storyPlayer.paused)storyPlayer.pause()
  reflectStory()
 }
+// If a mobile browser explicitly denies video autoplay, use a small silent
+// animated image of the same original play. Only the visible tile animates;
+// reduced-motion, data-saving, pause and offscreen behavior still apply.
+function beginMotionPreview(){
+ if(previewPlaying||previewLoading||!storyShouldPlay())return
+ storyShowing=false
+ storyPlayer.autoplay=false
+ if(!storyPlayer.paused)storyPlayer.pause()
+ loadedClip=-1
+ if(storyPlayer.hasAttribute('src')){storyPlayer.removeAttribute('src');storyPlayer.load()}
+ const index=activeClip,id=++requestId,tile=tiles[index]
+ previewLoading=true
+ motionPreview.onload=()=>{
+  if(id!==requestId||index!==activeClip||!storyShouldPlay())return
+  previewLoading=false;previewPlaying=true
+  reflectStory()
+  previewTimer=setTimeout(()=>{
+   if(id===requestId&&storyShouldPlay())advanceClip()
+  },Number(tile.dataset.motionMs))
+ }
+ motionPreview.onerror=()=>{
+  if(id!==requestId)return
+  stopMotionPreview()
+  previewMode=false;autoplayBlocked=true
+  reflectStory()
+ }
+ motionPreview.src=tile.dataset.motion
+}
 function expectPlayback(){
  clearTimeout(loadingTimer)
  const index=activeClip
  loadingTimer=setTimeout(()=>{
-  if(index===activeClip&&storyShouldPlay()&&!autoplayBlocked&&storyPlayer.readyState<3&&(!storyPlayer.paused||playPending))recoverClip(index)
+  if(index!==activeClip||!storyShouldPlay()||autoplayBlocked)return
+  if(playPending&&!storyShowing&&(small.matches||matchMedia('(pointer:coarse)').matches)&&!reduce.matches&&!navigator.connection?.saveData){
+   // Also handle a mobile media engine that never settles its play promise.
+   stopStoryPlayback();previewMode=true;autoplayBlocked=true;beginMotionPreview()
+  }else if(storyPlayer.readyState<3&&(!storyPlayer.paused||playPending))recoverClip(index)
  },12000)
 }
 function advanceClip(){
@@ -267,7 +309,14 @@ function recoverClip(index){
 }
 function syncStory(gesture=false){
  if(!storyShouldPlay()||unavailable.has(activeClip)){stopStoryPlayback();return}
- if(gesture)autoplayBlocked=false
+ if(gesture){
+  if(previewMode||previewPlaying||previewLoading){
+   stopStoryPlayback()
+   previewMode=false
+  }
+  autoplayBlocked=false
+ }
+ if(previewMode){beginMotionPreview();return}
  if(autoplayBlocked)return
  // Set all playback flags before attaching a source, including on iOS.
  storyPlayer.defaultMuted=true;storyPlayer.muted=true;storyPlayer.playsInline=true
@@ -292,9 +341,15 @@ function syncStory(gesture=false){
    if(id!==requestId)return
    playPending=false;storyShowing=false;clearTimeout(loadingTimer)
    if(error.name==='NotAllowedError'){
-    // Safari Low Power Mode and browser settings may require a real tap.
-    // Keep the poster and play control, rather than silently skipping the clip.
-    autoplayBlocked=true;storyPlayer.autoplay=false
+    // Ordinary autoplay was denied (for example by iOS Low Power Mode).
+    // If the user has not requested reduced motion or data saving, switch
+    // this decorative sequence to its lightweight animated-image variant.
+    storyPlayer.autoplay=false
+    autoplayBlocked=true
+    if((small.matches||matchMedia('(pointer:coarse)').matches)&&!reduce.matches&&!navigator.connection?.saveData){
+     previewMode=true
+     beginMotionPreview()
+    }
    }else if(error.name==='NotSupportedError'){recoverClip(index)}
    reflectStory()
   })
@@ -320,13 +375,14 @@ tiles.forEach((tile,i)=>{
   if(unavailable.delete(i)){triedBackup.delete(i);loadedClip=-1}
   if(activeClip!==i){storyPaused=false;selectClip(i,true)}
   else{
-   storyPaused=!storyPlayer.paused&&!storyPlayer.ended
+   storyPaused=previewPlaying||(!storyPlayer.paused&&!storyPlayer.ended)
    if(!storyPaused&&storyPlayer.ended){loadedClip=-1}
    syncStory(true)
   }
  }
 })
 storyPlayer.addEventListener('playing',()=>{
+ if(previewMode){storyPlayer.pause();return}
  if(!storyShouldPlay()||loadedClip!==activeClip){stopStoryPlayback();return}
  clearTimeout(loadingTimer)
  autoplayBlocked=false
@@ -338,7 +394,7 @@ storyPlayer.addEventListener('ended',()=>{
  if(loadedClip===activeClip&&!storyPaused)advanceClip()
 })
 storyPlayer.addEventListener('waiting',()=>{if(storyShouldPlay()&&!autoplayBlocked)expectPlayback()})
-storyPlayer.addEventListener('error',()=>recoverClip(activeClip))
+storyPlayer.addEventListener('error',()=>{if(!previewMode)recoverClip(activeClip)})
 
 new IntersectionObserver(([entry])=>{
  const wasVisible=storyInView
@@ -349,7 +405,7 @@ new IntersectionObserver(([entry])=>{
 // If automatic playback was denied, a genuine tap in this section is another
 // opportunity to start the muted player. The same player continues across clips.
 one('#inside').addEventListener('click',e=>{
- if(!e.target.closest('.play-tile')&&autoplayBlocked&&storyInView&&!storyPaused)syncStory(true)
+ if(!e.target.closest('.play-tile')&&autoplayBlocked&&!previewMode&&storyInView&&!storyPaused)syncStory(true)
 })
 reduce.addEventListener('change',()=>{manualMotion=false;syncStory()})
 fitStoryPlayer();reflectStory()

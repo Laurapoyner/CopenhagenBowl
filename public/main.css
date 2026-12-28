@@ -440,8 +440,8 @@ h1{font-size:min(17vw,6.6rem)}
 .play-tile:first-child{aspect-ratio:640/1024}
 .play-tile:nth-child(2){margin-top:19%}
 .play-tile:nth-child(3){margin-top:63%}
-.story-video{display:none;position:absolute;z-index:0;pointer-events:none;object-fit:cover;left:0;top:0;width:0;height:0}
-.story-video.is-playing{display:block}
+.story-video,.story-animation{display:none;position:absolute;z-index:0;pointer-events:none;object-fit:cover;left:0;top:0;width:0;height:0}
+.story-video.is-playing,.story-animation.is-playing{display:block}
 /* Keep the browser's built-in play overlay out of decorative videos. The
    custom corner buttons remain the sole controls; normal walkthrough
    videos retain their native controls. */
