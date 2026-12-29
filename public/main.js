@@ -17,6 +17,7 @@ matchMedia('(max-width:1000px)').addEventListener('change',()=>menu(false))
 let last=null
 function follow(){
  mast.classList.toggle('stuck',scrollY>35)
+ mast.classList.toggle('over-hero',one('#home').getBoundingClientRect().bottom>mast.getBoundingClientRect().bottom)
  let active=""
  for(const [a,section] of linked){
    const b=section.getBoundingClientRect()
