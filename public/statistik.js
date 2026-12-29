@@ -53,11 +53,11 @@
   }
   const styles = document.createElement('style');
   styles.textContent = `
-    #cb-choice{box-sizing:border-box;position:fixed;z-index:10000;bottom:max(14px,env(safe-area-inset-bottom));right:clamp(12px,3vw,40px);width:min(276px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:rgba(251,253,255,.94);color:#172953;padding:12px 14px;border-radius:18px;box-shadow:0 6px 40px #10234830;border:1px solid #dfe5ef;font-size:14px;line-height:1.35}
+    #cb-choice{box-sizing:border-box;position:fixed;z-index:10000;bottom:max(14px,env(safe-area-inset-bottom));right:clamp(12px,3vw,40px);width:min(276px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:rgba(251,253,255,.94);color:#172953;padding:12px 14px;border-radius:18px;box-shadow:0 8px 26px #0a16262b,inset 0 1px 1px #ffffff95;border:1px solid rgba(255,255,255,.66);font-size:14px;line-height:1.35}
     #cb-choice[hidden]{display:none}
     #cb-choice h2{font-size:14px;line-height:1.35;letter-spacing:normal;text-transform:none;margin:0 0 4px}
 
-    @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#cb-choice{background:rgba(249,252,255,.8);-webkit-backdrop-filter:blur(19px) saturate(140%);backdrop-filter:blur(19px) saturate(140%)}}
+    @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#cb-choice{background:rgba(248,252,255,.60);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%)}}
     @media(prefers-reduced-transparency:reduce){#cb-choice{background:#fff}}
     #cb-choice p{font:500 14px/1.35 Arial,sans-serif;letter-spacing:normal;color:inherit;text-transform:none;margin:0}#cb-choice a{font:inherit;font-size:13px;color:inherit}#cb-choice button{font:700 14px/1.35 Arial,sans-serif;border:0;cursor:pointer}
     #cb-choice a,#cb-settings,#cb-privacy{text-decoration:underline;text-underline-offset:3px}
@@ -68,6 +68,12 @@
     #cb-choice button:focus-visible{outline-color:#172953}
     #cb-settings,#cb-privacy{font-size:14px;padding:6px 0;color:inherit;background:transparent;border:0;cursor:pointer}
     .cb-legal{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:8px}
+    #cb-choice #cb-title{font:700 14px/1.3 "DM Sans",Arial,sans-serif;letter-spacing:normal;text-transform:none;text-align:left;margin:0 0 3px;color:inherit}
+    #cb-choice .cookie-meta{font:400 12px/1.35 "DM Sans",Arial,sans-serif;letter-spacing:normal;text-transform:none;text-align:left;margin:0 0 4px;color:inherit}
+    #cb-choice a{font-size:12px;color:inherit;text-decoration:underline;text-underline-offset:2px}
+    #cb-choice div{gap:8px;margin:9px 0 0}
+    #cb-choice div button{min-height:36px;font:700 13px/1.2 "DM Sans",Arial,sans-serif;padding:9px 4px;text-align:center;border-radius:26px;cursor:pointer}
+    @media(prefers-reduced-transparency:reduce){#cb-choice{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}}
   `;
   document.head.append(styles);
   const settings = document.createElement('button');
@@ -84,8 +90,9 @@
   const box=document.createElement('aside');
   box.id='cb-choice';
   box.setAttribute('aria-labelledby','cb-title');
-  const notice=t('Må vi måle besøg med cookies fra Google Analytics?','May we measure visits with Google Analytics cookies?');
-  box.innerHTML=`<p id="cb-title">${notice} <a href="${privacy.href}">${t('Læs mere','Learn more')}</a></p><div><button>${t('Afvis','Decline')}</button><button>${t('Acceptér','Accept')}</button></div>`;
+  const notice=t('Må vi bruge cookies?','May we use cookies?');
+  const purpose=t('Besøgsstatistik (Google Analytics) · klik og browserinfo. Du kan fortryde.','Visit statistics (Google Analytics) · clicks and browser info. You can withdraw consent.');
+  box.innerHTML=`<p id="cb-title"><strong>${notice}</strong></p><p class="cookie-meta">${purpose}</p><a href="${privacy.href}">${privacy.textContent}</a><div><button type="button">${t('Afvis','Decline')}</button><button type="button">${t('Acceptér','Accept')}</button></div>`;
   document.body.append(box);
   const buttons=box.querySelectorAll('button');
   settings.onclick=()=>{box.hidden=false;buttons[0].focus();};
