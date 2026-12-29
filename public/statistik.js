@@ -52,9 +52,12 @@
   }
   const styles = document.createElement('style');
   styles.textContent = `
-    #cb-choice{position:fixed;z-index:10000;bottom:max(14px,env(safe-area-inset-bottom));right:clamp(12px,3vw,40px);width:min(365px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:#fff;color:#172953;padding:18px;border-radius:16px;box-shadow:0 6px 40px #10234830;border:1px solid #dfe5ef;font-size:15px;line-height:1.45}
+    #cb-choice{position:fixed;z-index:10000;bottom:max(14px,env(safe-area-inset-bottom));right:clamp(12px,3vw,40px);width:min(294px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:rgba(251,253,255,.94);color:#172953;padding:13px 15px;border-radius:18px;box-shadow:0 6px 40px #10234830;border:1px solid #dfe5ef;font-size:14px;line-height:1.35}
     #cb-choice[hidden]{display:none}
-    #cb-choice h2{font-size:21px;letter-spacing:-.03em;margin:0 0 10px}
+    #cb-choice h2{font-size:14px;line-height:1.35;letter-spacing:normal;text-transform:none;margin:0 0 4px}
+    #cb-choice .cookie-meta{font-size:12px;line-height:1.35;margin:0 0 4px}
+    @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#cb-choice{background:rgba(249,252,255,.8);-webkit-backdrop-filter:blur(19px) saturate(140%);backdrop-filter:blur(19px) saturate(140%)}}
+    @media(prefers-reduced-transparency:reduce){#cb-choice{background:#fff}}
     #cb-choice p{margin:8px 0}
     #cb-choice a,#cb-settings,#cb-privacy{text-decoration:underline;text-underline-offset:3px}
     #cb-choice details{font-size:14px}
@@ -80,8 +83,8 @@
   const box=document.createElement('aside');
   box.id='cb-choice';
   box.setAttribute('aria-labelledby','cb-title');
-  box.innerHTML=`<h2 id="cb-title">${t('Må vi bruge cookies?', 'May we use cookies?')}</h2>
-    <p>${t('Med dit samtykke måler Google Analytics besøg, klik og enhedsdata. Du kan altid ændre dit valg.', 'With your consent, Google Analytics measures visits, clicks and device data. You can change your choice at any time.')}</p>
+  box.innerHTML=`<h2 id="cb-title">${t('Må vi bruge cookies til at måle besøg?', 'May we use cookies to measure visits?')}</h2>
+    <p class="cookie-meta">${t('Google Analytics · Besøgs-, klik- og enhedsdata. Du kan altid fortryde.', 'Google Analytics · Visit, click and device data. You can withdraw consent at any time.')}</p>
     <a href="${privacy.href}">${privacy.textContent}</a>
     <div><button>${t('Afvis','Decline')}</button><button>${t('Acceptér','Accept')}</button></div>`;
   document.body.append(box);
