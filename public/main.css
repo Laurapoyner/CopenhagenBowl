@@ -175,8 +175,9 @@ details[open] summary .icon{transform:rotate(45deg)}
 .credit{justify-content:space-between;padding-top:18px}
 .credit>a{font-size:.92rem;font-weight:650;gap:10px}
 .credit button{width:44px;height:44px}
-.partners{display:grid;grid-template-columns:repeat(7,1fr);gap:22px}
-.partners a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.partners{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:22px}
+.partners a{display:flex;flex:0 1 220px;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.partners a[hidden]{display:none!important}
 .partners a>div{height:82px;width:100%;padding:7px;display:grid;place-items:center;transition:transform .2s}
 .partners a:hover>div{transform:translateY(-5px)}
 .partners img{width:100%;height:66px;object-fit:contain}
@@ -220,7 +221,7 @@ dialog::backdrop{background:#06080bf2}
  .hero-inner{min-height:clamp(660px,84svh,790px)}
  .game-grid{grid-template-columns:1fr 1.28fr}
  .contacts article{flex-direction:column}
- .partners{grid-template-columns:repeat(4,1fr);gap:38px 18px}
+ .partners{gap:38px 18px}
  .division-grid article>p{min-height:4.6em}
  .numbers dl>div{gap:11px}
 }
@@ -326,7 +327,8 @@ dialog::backdrop{background:#06080bf2}
  .credit{padding-top:10px}
  .credit>a{font-size:.83rem;gap:5px}
  .credit button{width:33px}
- .partners{grid-template-columns:repeat(2,1fr);gap:27px 18px}
+ .partners{justify-content:center;gap:27px 18px}
+ .partners a{flex-basis:calc((100% - 18px)/2);max-width:220px}
  .partners strong{font-size:.96rem}
  .partners span{font-size:.86rem}
  .contacts{gap:24px}
